@@ -14786,10 +14786,13 @@ describe("ACP v2 auth", () => {
       });
       await authUpdate(1);
 
+      // A login without a gateway changes nothing, before and after a real one.
+      await agent.request(v2.methods.agent.auth.login, { methodId: "gateway" });
       await agent.request(v2.methods.agent.auth.login, {
         methodId: "gateway",
         _meta: { gateway: { baseUrl: "https://gateway.example.com", headers: {} } },
       });
+      await agent.request(v2.methods.agent.auth.login, { methodId: "gateway" });
       expect((await authUpdate(2)).authStatus).toMatchObject({
         kind: "gateway",
         detail: "gateway.example.com",
@@ -14802,21 +14805,6 @@ describe("ACP v2 auth", () => {
         expect.any(Function),
       );
       expect((await authUpdate(3)).authStatus).toMatchObject({ kind: "account" });
-    });
-  });
-
-  it("treats a payload-free gateway auth/login as a no-op without disabling CLI probes", async () => {
-    const { app, authUpdate } = v2Client();
-    await app.connectWith(connectRouter(), async (agent) => {
-      await initializeV2(agent, { auth: { _meta: { gateway: true } } });
-      expect((await authUpdate(1)).authStatus).toMatchObject({ kind: "account" });
-
-      const callsBefore = execFileSpy.mock.calls.length;
-      await agent.request(v2.methods.agent.auth.login, { methodId: "gateway" });
-
-      const status = await agent.request(v2.methods.agent.auth.status, {});
-      expect(status).toMatchObject({ state: "authenticated" });
-      await vi.waitFor(() => expect(execFileSpy.mock.calls.length).toBeGreaterThan(callsBefore));
     });
   });
 

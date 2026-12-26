@@ -184,15 +184,12 @@ export class V2Auth {
       );
     }
     const request = validatedGatewayAuthRequest(params);
-    const config = gatewayRequestToProviderConfig(request);
-    if (!config) {
-      return {};
-    }
+    if (!request) return {};
     this.gatewayLogin = request;
     // The gateway holds the credentials from here on. A probe that started
     // before this login is stale.
     this.status.changed();
-    this.status.set(gatewayAuthStatus(config.baseUrl));
+    this.status.set(gatewayAuthStatus(gatewayRequestToProviderConfig(this.gatewayLogin)?.baseUrl));
     return {};
   }
 

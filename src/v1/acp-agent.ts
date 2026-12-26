@@ -2551,16 +2551,15 @@ export class ClaudeAcpAgent {
   async authenticate(_params: AuthenticateRequest): Promise<void> {
     if (isGatewayAuthMethod(_params.methodId)) {
       const request = validatedGatewayAuthRequest(_params);
-      const config = gatewayRequestToProviderConfig(request);
-      if (!config) {
-        return;
-      }
+      if (!request) return;
       this.gatewayAuthRequest = request;
       // The gateway holds the credentials from here on, so it replaces
       // whatever the CLI store reported. Bumping the epoch discards any probe
       // that started before this login: its answer is now stale.
       this.authStatus.changed();
-      this.authStatus.set(gatewayAuthStatus(config.baseUrl));
+      this.authStatus.set(
+        gatewayAuthStatus(gatewayRequestToProviderConfig(this.gatewayAuthRequest)?.baseUrl),
+      );
       return;
     }
     throw RequestError.invalidParams(
