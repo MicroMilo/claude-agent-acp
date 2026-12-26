@@ -6299,9 +6299,12 @@ export class ClaudeAcpAgent {
                 break;
               }
               default: {
-                const title = titleChangedTo(message);
+                // `never` checks that every subtype in the SDK's types has a case
+                // above. Claude Code also sends internal subtypes that the types
+                // leave out, such as `task_summary`. Only the title change is used.
+                const internal: never = message;
+                const title = titleChangedTo(internal);
                 if (title !== undefined) await session.titles.onCliTitleChanged(title);
-                else unreachable(message, this.logger);
                 break;
               }
             }
